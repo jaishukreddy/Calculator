@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #fff;
+      color: #ff0000;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.7;
+    }
+
+    #root {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: #fff;
+      border-bottom: 3px solid #ff0000;
+      padding: 3.5rem 2rem 3rem;
+      text-align: center;
+      margin: 0 -1.5rem 3rem;
+    }
+    .hero h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #ff0000;
+      letter-spacing: -0.5px;
+    }
+    .hero-subtitle {
+      margin-top: 1rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      color: #d32f2f;
+      font-size: 1.1rem;
+    }
+
+    /* ── Calculator section ── */
+    .calculator-section {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 3rem;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      color: #d32f2f;
+      font-size: 0.9rem;
+      border-top: 1px solid #ff0000;
+      padding-top: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    /* ── Calculator widget ── */
+    .calculator {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(255, 0, 0, 0.15);
+      padding: 1.5rem;
+      width: 400px;
+    }
+
+    .display {
+      background: #fff0f0;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      text-align: right;
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .history {
+      font-size: 0.85rem;
+      color: #ff6666;
+      min-height: 1.2em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .main-display {
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: #d1001f;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ── Button grid ── */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+    }
+
+    /* The 7 top fn buttons span all 4 columns and form their own inner 7-col grid */
+    .fn-row {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.6rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 0.75rem 0;
+      transition: filter 0.1s, transform 0.08s;
+      background: #ffe5e5;
+      color: #d1001f;
+    }
+    .btn:active { filter: brightness(1.1); transform: scale(0.95); }
+
+    .btn-digit            { background: #d1001f; color: #fff; }
+    .btn-digit:hover      { background: #fff;    color: #d1001f; border: 1px solid #d1001f; }
+
+    .btn-op               { background: #fff;    color: #d1001f; font-weight: 700; border: 1px solid #d1001f; }
+    .btn-op:hover         { background: #d1001f; color: #fff; }
+
+    .btn-fn               { background: #d1001f; color: #fff; font-size: 0.85rem; }
+    .btn-fn:hover         { background: #fff;    color: #d1001f; border: 1px solid #d1001f; }
+
+    .btn-trig             { background: #d1001f; color: #fff; font-size: 0.9rem; }
+    .btn-trig:hover       { background: #fff;    color: #d1001f; border: 1px solid #d1001f; }
+
+    .btn-equals           { background: #d1001f; color: #fff; font-weight: 700; font-size: 1.2rem; }
+    .btn-equals:hover     { background: #fff;    color: #d1001f; border: 1px solid #d1001f; }
+
+    .btn-zero             { grid-column: span 2; text-align: left; padding-left: 1.25rem; }
+
+    .trig-note {
+      font-size: 0.78rem;
+      color: #aaa;
+      text-align: right;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 480px) {
+      .calculator { width: 100%; }
+      .hero h1    { font-size: 2rem; }
+      .fn-row     { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root">
+
+    <header class="hero">
+      <div class="hero-content">
+        <h1>Calculator</h1>
+        <p class="hero-subtitle">
+          A powerful, browser-based calculator.
+          Perform basic arithmetic, trigonometry, logarithms, and more &mdash; all in one place.
+        </p>
+      </div>
+    </header>
+
+    <main>
+      <section class="calculator-section">
+        <div class="calculator">
+          <div class="display">
+            <div class="history" id="history">&nbsp;</div>
+            <div class="main-display" id="display">0</div>
+          </div>
+
+          <div class="buttons">
+
+            <!-- Scientific functions row (7 buttons spanning all 4 cols) -->
+            <div class="fn-row">
+              <button class="btn btn-fn"  onclick="calc.clearAll()">AC</button>
+              <button class="btn btn-fn"  onclick="calc.handleSign()">&#177;</button>
+              <button class="btn btn-fn"  onclick="calc.handlePercent()">%</button>
+              <button class="btn btn-fn"  onclick="calc.handleSqrt()">&#8730;</button>
+              <button class="btn btn-fn"  onclick="calc.handleSquare()">x&#178;</button>
+              <button class="btn btn-fn"  onclick="calc.handleReciprocal()">1/x</button>
+              <button class="btn btn-fn"  onclick="calc.handleLog()">log</button>
+            </div>
+
+            <!-- Trig row -->
+            <button class="btn btn-trig" onclick="calc.handleTrig('sin')">sin</button>
+            <button class="btn btn-trig" onclick="calc.handleTrig('cos')">cos</button>
+            <button class="btn btn-trig" onclick="calc.handleTrig('tan')">tan</button>
+            <button class="btn btn-op"   onclick="calc.handleOperator('*')">&#215;</button>
+
+            <!-- Digit rows -->
+            <button class="btn btn-digit" onclick="calc.inputDigit('7')">7</button>
+            <button class="btn btn-digit" onclick="calc.inputDigit('8')">8</button>
+            <button class="btn btn-digit" onclick="calc.inputDigit('9')">9</button>
+            <button class="btn btn-op"    onclick="calc.handleOperator('-')">&#8722;</button>
+
+            <button class="btn btn-digit" onclick="calc.inputDigit('4')">4</button>
+            <button class="btn btn-digit" onclick="calc.inputDigit('5')">5</button>
+            <button class="btn btn-digit" onclick="calc.inputDigit('6')">6</button>
+            <button class="btn btn-op"    onclick="calc.handleOperator('+')">+</button>
+
+            <button class="btn btn-digit" onclick="calc.inputDigit('1')">1</button>
+            <button class="btn btn-digit" onclick="calc.inputDigit('2')">2</button>
+            <button class="btn btn-digit" onclick="calc.inputDigit('3')">3</button>
+            <button class="btn btn-equals" onclick="calc.handleEquals()">=</button>
+
+            <button class="btn btn-digit btn-zero" onclick="calc.inputDigit('0')">0</button>
+            <button class="btn btn-digit" onclick="calc.inputDecimal()">.</button>
+          </div>
+
+          <div class="trig-note">Trig functions use degrees</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Calculator &copy; <span id="year"></span></p>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const displayEl = document.getElementById('display');
+    const historyEl = document.getElementById('history');
+
+    const calc = (() => {
+      let display = '0';
+      let first = null;
+      let operator = null;
+      let waitingForSecond = false;
+      let history = '';
+
+      function fmt(val) {
+        if (val === 'Error') return 'Error';
+        if (typeof val !== 'number' || !isFinite(val)) return 'Error';
+        if (Math.abs(val) > 1e10 || (Math.abs(val) < 1e-6 && val !== 0)) {
+          return val.toExponential(6).replace(/\.?0+e/, 'e').replace('e+', 'e');
+        }
+        return parseFloat(val.toFixed(10)).toString();
+      }
+
+      function render() {
+        displayEl.textContent = display;
+        historyEl.textContent = history || '\u00a0';
+      }
+
+      function resetState(result, hist) {
+        display = result;
+        history = hist;
+        first = null;
+        operator = null;
+        waitingForSecond = false;
+        render();
+      }
+
+      function performCalculation(op, a, b) {
+        switch (op) {
+          case '+': return a + b;
+          case '-': return a - b;
+          case '*': return a * b;
+          case '/': return b === 0 ? 'Error' : a / b;
+          default:  return b;
+        }
+      }
+
+      return {
+        inputDigit(d) {
+          if (display === 'Error') { display = d; history = ''; first = null; operator = null; waitingForSecond = false; return render(); }
+          if (waitingForSecond)    { display = d; waitingForSecond = false; return render(); }
+          display = display === '0' ? d : display + d;
+          render();
+        },
+
+        inputDecimal() {
+          if (display === 'Error') { display = '0.'; history = ''; first = null; operator = null; waitingForSecond = false; return render(); }
+          if (waitingForSecond)    { display = '0.'; waitingForSecond = false; return render(); }
+          if (!display.includes('.')) { display += '.'; render(); }
+        },
+
+        clearAll() {
+          display = '0'; first = null; operator = null; waitingForSecond = false; history = '';
+          render();
+        },
+
+        handleSign() {
+          if (display === 'Error' || display === '0') return;
+          display = display.startsWith('-') ? display.slice(1) : '-' + display;
+          render();
+        },
+
+        handlePercent() {
+          if (display === 'Error') return;
+          display = fmt(parseFloat(display) / 100);
+          render();
+        },
+
+        handleOperator(nextOp) {
+          if (display === 'Error') return;
+          const val = parseFloat(display);
+          if (operator && waitingForSecond) {
+            operator = nextOp;
+            history = fmt(first) + ' ' + nextOp;
+            return render();
+          }
+          if (first === null) {
+            first = val;
+          } else if (operator) {
+            const result = performCalculation(operator, first, val);
+            display = fmt(result);
+            first = result === 'Error' ? null : result;
+            history = fmt(first) + ' ' + nextOp;
+          }
+          operator = nextOp;
+          if (!history || !history.endsWith(nextOp)) history = fmt(first) + ' ' + nextOp;
+          waitingForSecond = true;
+          render();
+        },
+
+        handleEquals() {
+          if (display === 'Error' || operator === null || first === null) return;
+          const val = parseFloat(display);
+          const result = performCalculation(operator, first, val);
+          history = fmt(first) + ' ' + operator + ' ' + fmt(val);
+          display = fmt(result);
+          first = null; operator = null; waitingForSecond = false;
+          render();
+        },
+
+        handleSqrt() {
+          if (display === 'Error') return;
+          const val = parseFloat(display);
+          if (val < 0) return resetState('Error', '\u221a(' + display + ')');
+          resetState(fmt(Math.sqrt(val)), '\u221a(' + fmt(val) + ')');
+        },
+
+        handleSquare() {
+          if (display === 'Error') return;
+          const val = parseFloat(display);
+          resetState(fmt(val * val), 'sqr(' + fmt(val) + ')');
+        },
+
+        handleReciprocal() {
+          if (display === 'Error') return;
+          const val = parseFloat(display);
+          if (val === 0) return resetState('Error', '1/(' + display + ')');
+          resetState(fmt(1 / val), '1/(' + fmt(val) + ')');
+        },
+
+        handleLog() {
+          if (display === 'Error') return;
+          const val = parseFloat(display);
+          if (val <= 0) return resetState('Error', 'log(' + display + ')');
+          resetState(fmt(Math.log10(val)), 'log(' + fmt(val) + ')');
+        },
+
+        handleTrig(fn) {
+          if (display === 'Error') return;
+          const val = parseFloat(display);
+          const rad = val * Math.PI / 180;
+          let result;
+          if (fn === 'sin')      result = Math.sin(rad);
+          else if (fn === 'cos') result = Math.cos(rad);
+          else {
+            if (Math.abs(Math.cos(rad)) < 1e-12) return resetState('Error', 'tan(' + fmt(val) + '\u00b0)');
+            result = Math.tan(rad);
+          }
+          // Round near-zero floating point noise (e.g. sin(180) ≈ 1.2e-16 → 0)
+          if (Math.abs(result) < 1e-10) result = 0;
+          resetState(fmt(result), fn + '(' + fmt(val) + '\u00b0)');
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
